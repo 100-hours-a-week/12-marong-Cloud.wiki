@@ -50,8 +50,8 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 |------|----------|--------|-----------|-------------|------------|-----------|
 | 1 | 프론트엔드(Vite) 빌드 | 개발자 | 로컬 터미널 | `npm run build` | 1분 | ❌ |
 | 2 | 백엔드(Spring WAR) 빌드 | 개발자 | 로컬 터미널 | `./gradlew build` | 1~2분 | ❌ |
-| 3 | FTP로 파일 업로드 | 개발자 | FileZilla or CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | 3분 | 🔺 |
-| 4 | 백엔드 서비스 재시작 | 운영 담당자 | SSH | `sudo systemctl restart tomcat` | 10초 | 🔺 |
+| 3 | FTP로 파일 업로드 | 개발자 | FileZilla or CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | 3분 | ⭕️(프론트 단기 중단 가능) |
+| 4 | 백엔드 서비스 재시작 | 운영 담당자 | SSH | `sudo systemctl restart tomcat` | 10초 | ⭕️(api 단기 중단 가능) |
 | 5 | 프론트엔드 배포 확인 | QA/개발자 | 브라우저 | - | 1분 | ❌ |
 | 6 | AI 추론 파이프라인 테스트 | 개발자 | SSH + Python | `python3 ai_executor.py` | 1분 | ❌ |
 | 7 | API / DB 연동 점검 | 개발자 | Postman or 브라우저 | GET/POST 요청 테스트 | 2분 | ❌ |
