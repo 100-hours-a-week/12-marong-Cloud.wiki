@@ -223,7 +223,7 @@ terraform/
 
 ## 📌 참고 링크
 
-- [Argo CD 공시 문서](https://argo-cd.readthedocs.io/)
-- [Terraform 베스트 프래크트스](https://developer.hashicorp.com/terraform)
+- [Argo CD 공식 문서](https://argo-cd.readthedocs.io/)
+- [Terraform Best Practice](https://developer.hashicorp.com/terraform)
 - [GitHub Actions 문서](https://docs.github.com/actions)
 
