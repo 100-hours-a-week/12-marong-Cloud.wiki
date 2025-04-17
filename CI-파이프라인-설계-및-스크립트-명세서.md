@@ -30,7 +30,7 @@
 | 4 | 백엔드 빌드, 테스트 | `gradlew`, `JUnit` |
 | 5 | AI 모델 테스트 | `pytest` |
 | 6 | 산출물 저장 | `upload-artifact` |
-| 7 | Slack 알림 | `action-slack` |
+| 7 | Discord 알림 | `action-discord` |
 
 ---
 
@@ -101,12 +101,12 @@ jobs:
             backend/build/libs/*.war
             frontend/dist
 
-      - name: Slack Notification
-        uses: 8398a7/action-slack@v3
+      - name: Discord Notification
+        uses: ~~~
         with:
           status: ${{ job.status }}
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 
 <h2 data-start="2555" data-end="2575" class="">📝 4. 스크립트 단계별 설명</h2>
