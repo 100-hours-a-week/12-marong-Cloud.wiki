@@ -58,10 +58,10 @@ jobs:
         with:
           node-version: 18
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v3
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Set up Python
@@ -119,7 +119,7 @@ jobs:
 <p data-start="2638" data-end="2668" class=""><code data-start="2638" data-end="2650">setup-node</code>: Node.js 18 환경 구축</p>
 </li>
 <li data-start="2669" data-end="2704" class="">
-<p data-start="2671" data-end="2704" class=""><code data-start="2671" data-end="2683">setup-java</code>: JDK 17 (temurin) 설정</p>
+<p data-start="2671" data-end="2704" class=""><code data-start="2671" data-end="2683">setup-java</code>: JDK 21 (temurin) 설정</p>
 </li>
 <li data-start="2705" data-end="2745" class="">
 <p data-start="2707" data-end="2745" class=""><code data-start="2707" data-end="2712">apt</code>, <code data-start="2714" data-end="2719">pip</code>: Python 및 requirements 설치</p>
