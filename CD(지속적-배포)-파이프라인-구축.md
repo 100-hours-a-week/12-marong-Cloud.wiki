@@ -1,3 +1,7 @@
+# ㏅ CD 적용 범위 및 방식 결정
+
+사진
+
 # 📘 CD 설계 설명서
 
 ## 1. 개요
@@ -56,7 +60,7 @@
 ### 5.1 기술 스택
 
 - CD 도구: **GitHub Actions**
-- 배포 방식: SSH 기반 원격 스크립트 실행
+- 배포 방식: FTP 기반 원격 스크립트 실행
 - 운영 서버: AWS EC2 (Docker 미사용)
 - 헬스 체크: `curl` 또는 `httping` 스크립트 활용
 - 알림 도구: Discord Webhook API
@@ -65,7 +69,7 @@
 
 1. `release/*` 브랜치 또는 특정 Tag가 푸시되면 Github Actions가 트리거됨
 2. Lint / Test 단계 이후 배포 스크립트 실행
-3. SSH로 운영 서버 접속 → 신규 버전 Pull → 프로세스 재시작 (PM2 등 사용)
+3. FTP를 통해 서버에 파일을 업로드 → 신규 버전 Pull → 프로세스 재시작 (PM2 등 사용)
 4. 헬스 체크 결과 확인 → 실패 시 `git revert` 후 재시작
 5. 성공 여부 및 에러 로그를 Discord Webhook으로 전송
 
@@ -102,4 +106,137 @@
 
 ---
 
-📎 **부록: 주요 설정 파일 및 스크립트 명세**는 별도 문서로 첨부 예정입니다. 요청 시 함께 제공드릴 수 있습니다.
+
+
+
+# 🔧 설정 및 스크립트 명세 (Spring 서버 기반)
+
+이 문서는 마니또 기반 SNS 서비스의 **지속적 배포(CD)**를 구현하기 위해 사용된 GitHub Actions 설정 및 배포 스크립트의 주요 구조와 역할, 검증/모니터링 방식, 롤백 조건과 방법 등을 설명합니다.
+
+---
+
+## 1. GitHub Actions 설정
+
+### 📄 `.github/workflows/cd.yml`
+
+```yaml
+name: CD Pipeline
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: '배포할 브랜치 선택'
+        required: true
+        default: 'prod'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/dev' || github.event.inputs.environment == 'prod'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Upload to FTP Server
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: "./"
+          server-dir: "/myapp/"
+          dangerous-clean-slate: false
+
+      - name: Notify Discord
+        if: always()
+        run: |
+          curl -H "Content-Type: application/json" \
+            -X POST \
+            -d "{\"content\": \"✅ FTP를 통한 배포 파일 업로드가 완료되었습니다. 서버에서 자동 또는 수동으로 deploy.sh를 실행하십시오.\"}" \
+            ${{ secrets.DISCORD_WEBHOOK_URL }}
+```
+
+## 2. 서버 배포 디렉토리 구조
+
+```
+/home/deploy/myapp/
+├── src/
+├── build/libs/
+├── gradlew
+├── healthcheck.sh
+├── rollback.sh
+└── ...
+```
+
+## 3. 원격 서버 스크립트
+
+### 🩺 healthcheck.sh
+
+```bash
+#!/bin/bash
+URL="http://localhost:8080/health"
+STATUS=$(curl -s -o /dev/null -w "%{http_code}" $URL)
+if [ "$STATUS" != "200" ]; then
+  echo "Healthcheck failed with status $STATUS"
+  exit 1
+else
+  echo "Healthcheck passed"
+  exit 0
+fi
+```
+
+- 목적: 애플리케이션 정상 구동 여부 확인
+- 실패 시: exit 1 반환 → GitHub Actions가 롤백 실행
+
+### 🔁 rollback.sh
+
+```bash
+#!/bin/bash
+cd /home/deploy/myapp/
+git reset --hard HEAD~1
+./gradlew build
+pkill -f 'java -jar'
+nohup java -jar build/libs/*.jar > app.log 2>&1 &
+curl -H "Content-Type: application/json" \
+  -X POST \
+  -d "{\"content\": \"❌ 롤백 수행 완료. 이전 커밋으로 되돌렸습니다.\"}" \
+  $DISCORD_WEBHOOK_URL
+```
+
+- 목적: 마지막 커밋 이전 상태로 복원 및 서버 재실행
+- 알림: Discord Webhook으로 롤백 감지 시 실시간 전송
+
+## 4. GitHub Secrets (보안 설정)
+
+| 이름 | 설명 |
+|------|------|
+| PROD_HOST | 운영 서버의 IP 주소 |
+| FTP_USERNAME | FTP 접속 유저명 (deploy 등) |
+| FTP_SERVER | FTP 서버 url |
+| FTP_PASSWORD | FTP 서버 password |
+| DISCORD_WEBHOOK_URL | Discord 알림용 Webhook 주소 |
+
+## 5. 배포 조건 정리
+
+| 브랜치 | 트리거 | 배포 조건 |  방식 |
+|------|------|------|------|
+| dev | Push 발생 시 | 자동 배포 | Continuous Deployment |
+| prod  | 수동 실행 시 | 수동 승인 후 배포 | Continuous Delivery |
+
+## 6. 보안 및 제한사항
+
+- Docker 미사용: EC2에서 직접 Java JAR 실행
+- VPN 기반 Shared 환경에서만 접근 가능 (Dev 제외)
+- 시크릿은 GitHub Secrets에서 안전하게 관리
+- 로그는 app.log로 출력 → 추후 Loki로 확장 예정
+
+## 📌 향후 계획
+
+- 프로세스 헬스 체크 강화 (응답 외 메모리/CPU 임계값 조건 추가)
+- 배포 전 스냅샷 자동 백업 및 롤백 버전 별도 보관
+
+---
