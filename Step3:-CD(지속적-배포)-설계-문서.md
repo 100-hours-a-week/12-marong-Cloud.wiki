@@ -1,3 +1,8 @@
+# 0. CD 파이프라인 흐름도
+
+![image](https://github.com/user-attachments/assets/36e89287-6559-4e99-8c1a-32f76644d053)
+
+
 # 🎆1. 도구 선택 및 도입 배경
 
 ## 선택 Tools
