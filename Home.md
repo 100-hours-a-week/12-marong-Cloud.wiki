@@ -47,7 +47,7 @@
 
 | 버전 | 형식 | 기술적 특징 |
 |--------|--------|------------------|
-| V1     | EC2    | 버전 1: EC2 1개를 활용한 빅뺹 배포 |
+| V1     | EC2    | 버전 1: EC2 1개를 활용한 빅뱅 배포 |
 | V2     | GCP    | 버전 2: GCP를 활용해 3-Tier 구성 |
 | V3     | EKS    | 버전 3: EKS 가이드와 MSA 환경 구성 |
 
@@ -69,7 +69,7 @@
 
 ### GitHub Actions
 
-- `.github/workflows/deploy.yml`
+- `.github/workflows/CI.yml`
 - 주요 단계: Lint → Test → Build → Push → Notify
 
 ### Argo CD
@@ -182,7 +182,7 @@ terraform/
 
 ### 시나리오 예시
 
-- DB 장애 → 스날샷 복원 후 재연결
+- DB 장애 → 스냅샷 복원 후 재연결
 - 리전 장애 → DR 리전에 템플릿 기반 재구성
 
 ---
