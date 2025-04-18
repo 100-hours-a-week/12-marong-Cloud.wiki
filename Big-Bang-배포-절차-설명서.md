@@ -4,7 +4,7 @@
 
 - **서비스 구성**: React (Vite) 프론트엔드 + Spring Boot 백엔드 + Python 기반 AI 추론 로직 + MySQL DB
 - **인프라 환경**: Google Cloud Platform(GCP) - 단일 VPC 내 단일 Compute Engine 인스턴스 구성
-- **배포 방식**: CI/CD 미사용, 수동 FTP 업로드 및 SSH 접속을 통한 직접 실행 (Big Bang 수작업 방식)
+- **배포 방식**: CI/CD 미사용, 수동 SFTP 업로드 및 SSH 접속을 통한 직접 실행 (Big Bang 수작업 방식)
 
 ---
 
