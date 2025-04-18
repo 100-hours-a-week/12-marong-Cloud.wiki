@@ -1,5 +1,3 @@
-# 📦 Big Bang 수작업 배포 절차 설명서
-
 ## 📌 개요
 
 - **서비스 구성**: React (Vite) 프론트엔드 + Spring Boot 백엔드 + Python 기반 AI 추론 로직 + MySQL DB
