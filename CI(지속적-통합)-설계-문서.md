@@ -42,7 +42,7 @@
 | 4. **Test** | 유닛 및 통합 테스트 수행 | Jest (React), JUnit (Spring), pytest (AI) |
 | 5. **Lint / Quality Check** | 코드 스타일 검증 및 정적 분석 | ESLint, Checkstyle, flake8 등 |
 | 6. **Artifact 저장** (선택) | 빌드 결과물 저장 (WAR, static files 등) | `upload-artifact`, JFrog 등 |
-| 7. **Notification** | Slack 또는 GitHub badge로 빌드 상태 알림 | `action-slack`, shields.io |
+| 7. **Notification** | Discord 또는 GitHub badge로 빌드 상태 알림 | `action-discord`, shields.io |
 
 ---
 
@@ -71,7 +71,7 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@v3
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Install Python dependencies
@@ -105,9 +105,9 @@ jobs:
             backend/build/libs/*.war
             frontend/dist
 
-      - name: Slack Notification
-        uses: 8398a7/action-slack@v3
+      - name: Discord Notification
+        uses: Ilshidur/action-discord@master
         with:
-          status: ${{ job.status }}
+          args: '{{ EVENT_PAYLOAD.repository.full_name }} - 빌드 상태: ${{ job.status }}'
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
