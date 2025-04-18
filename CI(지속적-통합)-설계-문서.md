@@ -68,7 +68,7 @@ CI를 도입함으로써, 빅뱅 방식의 수동 배포에서 발생하던 **�
 
 ---
 
-## ⚙️ 4. GitHub Actions 설정 구조 (`.github/workflows/ci.yml`)
+# ⚙️ 4. GitHub Actions 설정 구조 (`.github/workflows/ci.yml`)
 
 ```yaml
 name: CI Pipeline
